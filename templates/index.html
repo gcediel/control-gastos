@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Gastos Mensuales</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        input[type="file"]:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        .date-group {
+            display: flex;
+            gap: 15px;
+        }
+        .date-group > div {
+            flex: 1;
+        }
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .info-box {
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+        }
+        .info-box p {
+            color: #555;
+            font-size: 13px;
+            margin: 5px 0;
+        }
+        .info-box strong {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 Control de Gastos</h1>
+        <p class="subtitle">Analiza tus gastos mensuales de forma rápida</p>
+        
+        <div class="info-box">
+            <p><strong>Archivo 1:</strong> Tarjeta de crédito (movimientos_*.xls)</p>
+            <p><strong>Archivo 2:</strong> Cuenta bancaria (movements-*.xls)</p>
+        </div>
+
+        <form action="/finanzas/procesar" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="archivo_tarjeta">📄 Archivo Tarjeta de Crédito</label>
+                <input type="file" id="archivo_tarjeta" name="archivo_tarjeta" accept=".xls,.xlsx" required>
+            </div>
+
+            <div class="form-group">
+                <label for="archivo_cuenta">📄 Archivo Cuenta Bancaria</label>
+                <input type="file" id="archivo_cuenta" name="archivo_cuenta" accept=".xls,.xlsx" required>
+            </div>
+
+            <div class="form-group">
+                <label>📅 Mes y Año</label>
+                <div class="date-group">
+                    <div>
+                        <select name="mes" required>
+                            <option value="1" {% if mes_actual == 1 %}selected{% endif %}>Enero</option>
+                            <option value="2" {% if mes_actual == 2 %}selected{% endif %}>Febrero</option>
+                            <option value="3" {% if mes_actual == 3 %}selected{% endif %}>Marzo</option>
+                            <option value="4" {% if mes_actual == 4 %}selected{% endif %}>Abril</option>
+                            <option value="5" {% if mes_actual == 5 %}selected{% endif %}>Mayo</option>
+                            <option value="6" {% if mes_actual == 6 %}selected{% endif %}>Junio</option>
+                            <option value="7" {% if mes_actual == 7 %}selected{% endif %}>Julio</option>
+                            <option value="8" {% if mes_actual == 8 %}selected{% endif %}>Agosto</option>
+                            <option value="9" {% if mes_actual == 9 %}selected{% endif %}>Septiembre</option>
+                            <option value="10" {% if mes_actual == 10 %}selected{% endif %}>Octubre</option>
+                            <option value="11" {% if mes_actual == 11 %}selected{% endif %}>Noviembre</option>
+                            <option value="12" {% if mes_actual == 12 %}selected{% endif %}>Diciembre</option>
+                        </select>
+                    </div>
+                    <div>
+                        <select name="año" required>
+                            {% for y in range(año_actual - 2, año_actual + 2) %}
+                            <option value="{{ y }}" {% if y == año_actual %}selected{% endif %}>{{ y }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit">📊 Procesar Gastos</button>
+        </form>
+    </div>
+</body>
+</html>

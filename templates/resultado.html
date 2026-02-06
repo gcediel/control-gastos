@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultados - Gastos {{ mes }} {{ año }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-box h3 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .stat-box p {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .table-container {
+            overflow-x: auto;
+            margin: 30px 0;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        thead {
+            background: #f8f9ff;
+        }
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #555;
+            border-bottom: 2px solid #667eea;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 15px;
+        }
+        tr:hover {
+            background: #f8f9ff;
+        }
+        .dia-col {
+            color: #667eea;
+            font-weight: 600;
+            width: 80px;
+        }
+        .gasto-col {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            font-weight: 500;
+        }
+        .gasto-negativo {
+            color: #e74c3c;
+        }
+        .gasto-cero {
+            color: #95a5a6;
+        }
+        .total-row {
+            background: #f8f9ff;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .total-row td {
+            border-top: 3px solid #667eea;
+            padding: 20px 15px;
+        }
+        .btn-volver {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        .btn-volver:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        .info-footer {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+        .info-footer p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Balance Acumulado - {{ mes }} {{ año }}</h1>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <h3>Balance Final</h3>
+                <p>{{ total }} €</p>
+            </div>
+            <div class="stat-box">
+                <h3>Movimientos Tarjeta</h3>
+                <p>{{ num_tarjeta }}</p>
+            </div>
+            <div class="stat-box">
+                <h3>Movimientos Cuenta</h3>
+                <p>{{ num_cuenta }}</p>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Día</th>
+                        <th style="text-align: right;">Cuenta (€)</th>
+                        <th style="text-align: right;">Tarjeta (€)</th>
+                        <th style="text-align: right;">Total (€)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in tabla %}
+                    <tr>
+                        <td class="dia-col">{{ item.dia }}</td>
+                        <td class="gasto-col {% if item.cuenta|float < 0 %}gasto-negativo{% else %}gasto-cero{% endif %}">
+                            {{ item.cuenta }}
+                        </td>
+                        <td class="gasto-col {% if item.tarjeta|float < 0 %}gasto-negativo{% else %}gasto-cero{% endif %}">
+                            {{ item.tarjeta }}
+                        </td>
+                        <td class="gasto-col {% if item.total|float < 0 %}gasto-negativo{% else %}gasto-cero{% endif %}">
+                            {{ item.total }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    <tr class="total-row">
+                        <td colspan="3" style="text-align: right; padding-right: 20px;">BALANCE FINAL</td>
+                        <td class="gasto-col gasto-negativo">{{ total }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="info-footer">
+            <p><strong>📌 Nota:</strong> Los valores mostrados son balances acumulados progresivos (desde el día 1 hasta cada día). Las columnas muestran el acumulado separado por fuente y el total conjunto.</p>
+            <p><strong>📁 Fuentes:</strong> Tarjeta de crédito ({{ num_tarjeta }} mov.) + Cuenta bancaria ({{ num_cuenta }} mov.)</p>
+        </div>
+
+        <div style="display: flex; gap: 15px; margin-top: 20px;">
+            <a href="/finanzas/descargar_excel/{{ archivo_id }}" class="btn-volver" style="background: linear-gradient(135deg, #27ae60 0%, #229954 100%);">
+                📥 Descargar Excel
+            </a>
+            <a href="/finanzas/volver" class="btn-volver">← Procesar otro mes</a>
+        </div>
+    </div>
+</body>
+</html>

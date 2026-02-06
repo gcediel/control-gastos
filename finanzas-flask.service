@@ -1,0 +1,28 @@
+[Unit]
+Description=Flask App - Control de Gastos Mensuales
+After=network.target
+
+[Service]
+Type=simple
+User=apache
+Group=apache
+WorkingDirectory=/var/www/finanzas
+Environment="PATH=/var/www/finanzas/venv/bin:/usr/local/bin:/usr/bin"
+Environment="FLASK_APP=app.py"
+ExecStart=/var/www/finanzas/venv/bin/python /var/www/finanzas/app.py
+
+# Reinicio automático si falla
+Restart=always
+RestartSec=3
+
+# Límites de seguridad
+NoNewPrivileges=true
+PrivateTmp=true
+
+# Logs
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=finanzas-flask
+
+[Install]
+WantedBy=multi-user.target
